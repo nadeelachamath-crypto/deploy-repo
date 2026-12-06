@@ -10,7 +10,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: windows-latest
 
     strategy:
       matrix:
@@ -25,31 +25,21 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
-      - name: Set up Deno
-        uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
-
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      - name: Check Python version
+        run: python3 --version
+
       - name: Install python dependencies
         run: |
           python3 -m pip install --upgrade pip
-          python3 -m pip install --upgrade "yt-dlp[default]" curl_cffi
-          yt-dlp --version
+          python3 -m pip install --upgrade yt-dlp curl_cffi
 
       - name: Install dependencies
         run: npm install
 
-      - name: Diagnose yt-dlp (cookies + formats)
-        continue-on-error: true
-        run: |
-          yt-dlp -v --cookies cookies/yt.txt --js-runtimes deno -F "https://youtube.com/watch?v=ji1TIBybjp4" 2>&1 | tail -40
-
       - name: Start application
-        env:
-          YTDLP_PATH: yt-dlp
-        run: npm start
+        run: node index.js
